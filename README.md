@@ -10,7 +10,7 @@ Jeffrey Chen 的 Redmine 插件集合，包含 **5 個自行開發的插件**及
 | [redmine_auto_done_percentage](redmine_auto_done_percentage/README.md) | 1.0.0 | 指定狀態設定完成度 100%，同表單恢復暫存值 | 自製，Jeffrey Chen／MIT |
 | [redmine_default_watchers](redmine_default_watchers/README.md) | 1.1.0 | 合併全域與專案的預設觀察者 | 自製，Jeffrey Chen／MIT |
 | [redmine_due_date_protection](redmine_due_date_protection/README.md) | 1.0.3 | 到期日欄位限制與授權設定；目前有覆蓋限制 | 自製，Jeffrey Chen／MIT |
-| [redmine_html_attachment_preview](redmine_html_attachment_preview/README.md) | 1.2.0 | HTML 附件及票內 htmlview 渲染，支援另開分頁 | 自製，Jeffrey Chen／MIT |
+| [redmine_html_attachment_preview](redmine_html_attachment_preview/README.md) | 1.2.1 | HTML 附件及票內 htmlview 渲染，支援另開分頁 | 自製，Jeffrey Chen／MIT |
 | [redmine_mermaid_macro](redmine_mermaid_macro/README.md) | 1.2.4 | Mermaid 巨集與 fenced block、動態預覽 | 本地改版，Taiki IKEGAME／MIT |
 | [redmine_wysiwyg_editor](redmine_wysiwyg_editor/README.md) | 0.32.0 | 視覺化編輯器，保留 Mermaid/htmlview 來源標記 | 本地改版，Takeshi Nakamura／GPL-2.0 |
 

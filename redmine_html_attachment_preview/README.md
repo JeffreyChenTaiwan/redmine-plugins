@@ -6,7 +6,7 @@
 提供隔離 iframe、頁內目錄跳轉與原始碼展開，保留 Redmine 的附件查看與下載流程。這次功能延伸原有的獨立 plugin，不需另外安裝插件。
 
 - 插件 ID：`redmine_html_attachment_preview`
-- 版本：1.2.0
+- 版本：1.2.1
 - 作者：Jeffrey Chen
 - 授權：MIT（沿用 redmine-plugins 儲存庫原有授權，見 LICENSE）。
 - 核對日期：2026/10/16
@@ -22,6 +22,9 @@
 - 顯示 HTML 內容、CSS 排版、內嵌 SVG、圖片與字型。
 - 預覽寬度配合附件頁面，長篇內容可在預覽區內捲動。
 - 保留頁內目錄連結，例如點選章節後跳至對應內容。
+
+- 同一票單（或同一 Wiki 頁等容器）的多個附件以相對連結互連時，點選會開啟對應附件的預覽頁。依檔名比對，僅限同一層的連結（`b.html`、`./b.html`）；含資料夾的路徑（`review/index.html`）可能是另一個同名檔案，不予比對。同名附件以最後上傳者為準；`b.html#章節` 會捲動到該章節。
+- 相對路徑的圖片與 CSS 檔不在此範圍，仍須內嵌於 HTML。
 
 ### 2. 原始碼與下載
 
@@ -64,7 +67,7 @@
 
 ```text
 redmine_html_attachment_preview/
-├── init.rb                            # 登記 1.2.0、掛載 Helper Patch 與載入 Hook
+├── init.rb                            # 登記 1.2.1、掛載 Helper Patch 與載入 Hook
 ├── app/views/html_attachment_preview/
 │   └── _preview.html.erb               # 附件 iframe 與原始碼展開
 ├── assets/
@@ -88,7 +91,7 @@ redmine_html_attachment_preview/
 
 ## 檔案詳細說明
 
-- `init.rb`：登記版本 1.2.0、最低 Redmine 5.0.0，直接且防重複地 prepend AttachmentsHelper Patch，載入 ViewHook；沒有設定頁或 Migration。
+- `init.rb`：登記版本 1.2.1、最低 Redmine 5.0.0，直接且防重複地 prepend AttachmentsHelper Patch，載入 ViewHook；沒有設定頁或 Migration。
 - `app/views/html_attachment_preview/_preview.html.erb`：跳脫 srcdoc，建立空 sandbox iframe，以 details 顯示 Redmine common/file 原始碼。
 - `assets/javascripts/htmlview.js`：辨識 `.wiki pre > code` 中的 `data-language="htmlview"` 或 `language-htmlview`；以 textContent 取得原始碼，建立隔離文件。MutationObserver 處理動態預覽，略過已建立的預覽內的原始碼以避免重複渲染。為票內／附件 iframe 建立另開分頁連結；新頁面僅含隔離 iframe，預覽移除後延遲釋放暫時 Blob URL。
 - `assets/stylesheets/html_attachment_preview.css`：附件高度 75vh、最低 480px；票內高度 60vh、最低 240px；兩者寬度皆為 100%，並設定邊框、原始碼區間距及右上角小標籤。
@@ -98,7 +101,7 @@ redmine_html_attachment_preview/
 - `config/locales/en.yml`：英文預覽與原始碼標籤。
 - `config/locales/zh-TW.yml`：繁體中文預覽與原始碼標籤。
 - `config/locales/zh.yml`：簡體中文預覽與原始碼標籤。
-- `test/preview_test.rb`：9 個 Minitest 案例，涵蓋附件副檔名、中文/SVG、一般文字、HTML 跳脫、CSP/錨點、頁首 Hook、CommonMark htmlview 與一般 html 區塊。
+- `test/preview_test.rb`：11 個 Minitest 案例，涵蓋附件副檔名、附件互連、中文/SVG、一般文字、HTML 跳脫、CSP/錨點、頁首 Hook、CommonMark htmlview 與一般 html 區塊。
 - `test/htmlview_fixture.rb`：以實際 Redmine CommonMark/Markdown 格式器與附件 Helper 產生瀏覽器測試資料，不儲存票單或附件。
 - `test/htmlview_test.cjs`：使用 Playwright 驗證 HTML/CSS/SVG、隔離、錨點、原始碼、動態預覽、重複掃描、手機寬度與附件相容性。
 
@@ -110,7 +113,7 @@ redmine_html_attachment_preview/
 
 1. 將 `redmine_html_attachment_preview` 目錄複製到 Redmine 的 `plugins/` 目錄。
 2. 重載或重新啟動 Redmine 應用程式。
-3. 以管理員登入，進入「管理 → 插件」，確認列表中顯示「Redmine HTML Attachment Preview」及版本 `1.2.0`。
+3. 以管理員登入，進入「管理 → 插件」，確認列表中顯示「Redmine HTML Attachment Preview」及版本 `1.2.1`。
 4. 開啟一個 HTML 附件，或在票單描述加入下方的 `htmlview` 範例，確認出現網頁預覽和原始碼展開區。
 
 本插件不需要資料庫 Migration，也沒有獨立的插件設定頁。載入後會自動處理符合條件的附件與 `htmlview` 區塊。
@@ -256,7 +259,7 @@ HTML 預覽處理靜態 HTML，Mermaid 插件將圖表語法轉為圖形。HTML 
 ## 安全性與權限
 
 - 原生權限：附件保留 `AttachmentsController` 的權限流程；票內區塊沿用票單、留言或 Wiki 的原生查看權限。
-- iframe 隔離：原頁與另開分頁均使用空的 `sandbox` 屬性，維持瀏覽器的隔離限制。
+- iframe 隔離：原頁與另開分頁均使用空的 `sandbox` 屬性；只有同容器另有可見附件時，附件預覽才加上 `allow-top-navigation-by-user-activation`，讓使用者點擊連結可切換頁面。腳本仍停用。
 - 新分頁隔離：連結使用 noopener/noreferrer；頂層只含插件產生的外框，使用者 HTML 保留於隔離 iframe。
 - 內容政策：Content Security Policy 停用腳本、連線 API、子頁面、object 與表單提交。
 - HTML 跳脫：附件內容放入 srcdoc 屬性時經模板跳脫；票內使用 textContent 讀取及 iframe.srcdoc 屬性設定，避免 HTML 逸出到主頁。
@@ -271,7 +274,7 @@ HTML 預覽處理靜態 HTML，Mermaid 插件將圖表語法轉為圖形。HTML 
 
 ### htmlview 仍顯示程式碼
 
-確認使用 Markdown/CommonMark，區塊開頭為三個反引號接 `htmlview`，結尾另起一行三個反引號。視覺化編輯模式保留程式碼是預期行為，請在預覽或儲存後查看。若預覽仍未渲染，確認插件版本為 1.2.0、已重載 Redmine，並重新整理頁面載入新腳本：
+確認使用 Markdown/CommonMark，區塊開頭為三個反引號接 `htmlview`，結尾另起一行三個反引號。視覺化編輯模式保留程式碼是預期行為，請在預覽或儲存後查看。若預覽仍未渲染，確認插件版本為 1.2.1、已重載 Redmine，並重新整理頁面載入新腳本：
 
 ```text
 /plugin_assets/redmine_html_attachment_preview/javascripts/htmlview.js
@@ -329,6 +332,10 @@ docker exec redmine-app tail -n 100 /path/to/redmine/log/production.log
 ---
 
 ## 版本異動記錄
+
+### v1.2.1（2026/12/29）
+
+- 修正多個 HTML 附件互相連結時點選無反應：相對連結改指向同容器內對應的附件頁面。
 
 ### v1.2.0（2026/10/16）
 
@@ -392,6 +399,6 @@ Node.js 須能載入 `playwright`，並已安裝其 Chromium；可按本機套�
 
 ---
 
-**版本**：1.2.0  
+**版本**：1.2.1  
 **作者**：Jeffrey Chen  
 **最後更新**：2026/10/16

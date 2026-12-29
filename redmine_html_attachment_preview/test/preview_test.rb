@@ -92,4 +92,38 @@ class HtmlAttachmentPreviewTest < Minitest::Test
     assert_equal "<h1>Source</h1>\n", fragment.at_css('pre > code[data-language="html"]').text
     assert_empty fragment.css('iframe, h1')
   end
+
+  def linked_preview(content, names)
+    items = names.each_with_index.map do |name, index|
+      Attachment.new(:filename => name).tap do |item|
+        item.id = index + 1
+        item.define_singleton_method(:visible?) { |*| name != 'hidden.html' }
+      end
+    end
+    container = Struct.new(:attachments).new(items)
+    items.first.define_singleton_method(:container) { container }
+    @view.define_singleton_method(:named_attachment_url) do |item, name|
+      "https://redmine.test/attachments/#{item.id}/#{ERB::Util.url_encode(name)}"
+    end
+    frame = Nokogiri::HTML.fragment(@view.render_file_content(items.first, content).to_s).at_css('iframe')
+    [frame, Nokogiri::HTML(frame['srcdoc']).css('a, area')]
+  end
+
+  def test_links_between_attachments_open_the_matching_attachment
+    links = ['b.html', './b.html#part', 'B.html?x=1', '%E7%AB%A0%E7%AF%80.html', 'a.html#top', '#top',
+             'missing.html', 'hidden.html', 'https://example.invalid/b.html', '/b.html', '//example.invalid/b.html', '%FF.html', 'pages/b.html', 'review/a.html']
+    content = links.map { |href| %(<a href="#{href}">x</a>) }.join
+    frame, nodes = linked_preview(content, %w[a.html b.html b.html 章節.html hidden.html])
+    chapter = 'https://redmine.test/attachments/4/%E7%AB%A0%E7%AF%80.html'
+    latest = 'https://redmine.test/attachments/3/b.html'
+    assert_equal [latest, "#{latest}#part", latest, chapter, '#top', *links[5..]], nodes.map { |node| node['href'] }
+    assert_equal ['_top'] * 4 + [nil] * 10, nodes.map { |node| node['target'] }
+    assert_equal 'allow-top-navigation-by-user-activation', frame['sandbox']
+  end
+
+  def test_single_attachment_keeps_empty_sandbox
+    frame, nodes = linked_preview('<a href="b.html">x</a>', %w[a.html])
+    assert_equal '', frame['sandbox']
+    assert_equal 'b.html', nodes.first['href']
+  end
 end

@@ -19,7 +19,7 @@
     doc.body.style.margin = '0';
     const standaloneFrame = doc.createElement('iframe');
     standaloneFrame.title = frame.title;
-    standaloneFrame.setAttribute('sandbox', '');
+    standaloneFrame.setAttribute('sandbox', frame.getAttribute('sandbox') || '');
     standaloneFrame.setAttribute('referrerpolicy', 'no-referrer');
     standaloneFrame.style.cssText = 'display:block;width:100%;height:100vh;border:0;box-sizing:border-box;background:#fff';
     standaloneFrame.srcdoc = frame.srcdoc;
@@ -37,6 +37,13 @@
     link.rel = 'noopener noreferrer';
     toolbar.appendChild(link);
     wrapper.insertBefore(toolbar, frame);
+  }
+
+  // Links between attachments carry their fragment on the host page URL.
+  function forwardFragment() {
+    const frame = document.querySelector('.html-attachment-preview > iframe.html-attachment-preview-frame');
+    if (!frame || !location.hash) return;
+    frame.contentWindow.location.replace('about:srcdoc' + location.hash);
   }
 
   function releaseRemovedPreviews() {
@@ -110,6 +117,14 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
     scan(document.body);
+
+    // The frame may still be loading or already loaded, so cover both.
+    const frame = document.querySelector('.html-attachment-preview > iframe.html-attachment-preview-frame');
+    if (frame && location.hash) {
+      if (document.readyState === 'complete') forwardFragment();
+      else window.addEventListener('load', forwardFragment, { once: true });
+    }
+    window.addEventListener('hashchange', forwardFragment);
   }
 
   if (document.readyState === 'loading') {

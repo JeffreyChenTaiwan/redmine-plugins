@@ -5,7 +5,9 @@ Redmine::Plugin.register :redmine_html_attachment_preview do
   name 'Redmine HTML Attachment Preview'
   author 'Jeffrey Chen'
   description 'Render HTML attachments and htmlview code blocks in isolated frames, with source available.'
-  version '1.2.0'
+  version '1.2.1'
+  url 'https://github.com/JeffreyChenTaiwan'
+  author_url 'https://github.com/JeffreyChenTaiwan'
   requires_redmine :version_or_higher => '5.0.0'
 end
 
