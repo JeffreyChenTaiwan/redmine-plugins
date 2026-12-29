@@ -66,9 +66,10 @@ class HtmlAttachmentPreviewTest < Minitest::Test
 
   def test_layout_hook_loads_shared_policy_and_localized_assets
     fragment = Nokogiri::HTML.fragment(RedmineHtmlAttachmentPreview::ViewHook.instance.view_layouts_base_html_head.to_s)
-    assert_includes fragment.at_css('link')['href'], '/redmine_html_attachment_preview/stylesheets/html_attachment_preview.css'
+    # Redmine 5 serves plugin assets by folder; newer versions use fingerprinted names.
+    assert_match %r{/redmine_html_attachment_preview/(stylesheets/)?html_attachment_preview(-\h+)?\.css}, fragment.at_css('link')['href']
     script = fragment.at_css('script')
-    assert_includes script['src'], '/redmine_html_attachment_preview/javascripts/htmlview.js'
+    assert_match %r{/redmine_html_attachment_preview/(javascripts/)?htmlview(-\h+)?\.js}, script['src']
     assert script.key?('defer')
     assert_equal RedmineHtmlAttachmentPreview::HtmlDocument::CONTENT_SECURITY_POLICY, script['data-htmlview-policy']
     assert_equal I18n.t(:label_html_attachment_preview), script['data-htmlview-title']
