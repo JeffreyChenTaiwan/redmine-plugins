@@ -1,11 +1,11 @@
 require 'redmine'
-require_relative 'lib/redmine_due_date_protection/issues_controller_patch'
+require_relative 'lib/redmine_due_date_protection/issue_patch'
 
 Redmine::Plugin.register :redmine_due_date_protection do
   name 'Redmine Due Date Protection Plugin'
   author 'Jeffrey Chen'
   description 'Restrict due date modification to authorized users and groups only.'
-  version '1.0.3'
+  version '1.1.0'
   url 'https://github.com/JeffreyChenTaiwan'
   author_url 'https://github.com/JeffreyChenTaiwan'
 
@@ -31,10 +31,9 @@ Redmine::Plugin.register :redmine_due_date_protection do
        :if => Proc.new { |p| User.current.allowed_to?(:manage_due_date_protection, p) }
 end
 
-Rails.configuration.to_prepare do
-  unless IssuesController.included_modules.include?(RedmineDueDateProtection::IssuesControllerPatch)
-    IssuesController.send(:include, RedmineDueDateProtection::IssuesControllerPatch)
-  end
+# Redmine already runs plugin initializers in its to_prepare callback; a nested one never fires.
+unless Issue.ancestors.include?(RedmineDueDateProtection::IssuePatch)
+  Issue.prepend(RedmineDueDateProtection::IssuePatch)
 end
 
 module RedmineDueDateProtection

@@ -9,7 +9,7 @@ Jeffrey Chen 的 Redmine 插件集合，包含 **5 個自行開發的插件**及
 | [redmine_autoassign_configurable](redmine_autoassign_configurable/README.md) | 1.2.0 | 依狀態在問題表單選取指派對象 | 自製，Jeffrey Chen／MIT |
 | [redmine_auto_done_percentage](redmine_auto_done_percentage/README.md) | 1.0.0 | 指定狀態設定完成度 100%，同表單恢復暫存值 | 自製，Jeffrey Chen／MIT |
 | [redmine_default_watchers](redmine_default_watchers/README.md) | 1.1.0 | 合併全域與專案的預設觀察者 | 自製，Jeffrey Chen／MIT |
-| [redmine_due_date_protection](redmine_due_date_protection/README.md) | 1.0.3 | 到期日欄位限制與授權設定；目前有覆蓋限制 | 自製，Jeffrey Chen／MIT |
+| [redmine_due_date_protection](redmine_due_date_protection/README.md) | 1.1.0 | 限制誰可修改已設定的到期日，伺服器端強制檢查 | 自製，Jeffrey Chen／MIT |
 | [redmine_html_attachment_preview](redmine_html_attachment_preview/README.md) | 1.2.1 | HTML 附件及票內 htmlview 渲染，支援另開分頁 | 自製，Jeffrey Chen／MIT |
 | [redmine_mermaid_macro](redmine_mermaid_macro/README.md) | 1.2.4 | Mermaid 巨集與 fenced block、動態預覽 | 本地改版，Taiki IKEGAME／MIT |
 | [redmine_wysiwyg_editor](redmine_wysiwyg_editor/README.md) | 0.32.0 | 視覺化編輯器，保留 Mermaid/htmlview 來源標記 | 本地改版，Takeshi Nakamura／GPL-2.0 |
@@ -44,7 +44,7 @@ HTML 預覽會停用預覽文件的 JavaScript，並保留隔離 iframe。票內
 ## 目前已知限制
 
 - 自動指派及自動完成度主要作用於瀏覽器表單，不涵蓋所有 API／背景更新；manager 依賴來源環境沒有提供的 Project.manager。
-- 到期日保護 1.0.3 的後端 Patch 在來源環境的新 production 進程未掛載，前後端授權判斷也有差異；目前不能作為完整的後端到期日保護。詳見插件 README。
+- 到期日保護 1.1.0 在 Issue 儲存時檢查，涵蓋編輯表單、批次編輯與 REST API；母問題推算及後續問題順延等 Redmine 自動連動不受限制。詳見插件 README。
 - 自動指派的自訂 index、到期日保護的 project 模板缺少；請使用文件所述的原生／全域設定入口。
 - 預設觀察者與到期日保護的管理權限及專案動作映射有既有缺口；請以各插件的實作限制為準。
 - Mermaid 需瀏覽器能載入所設定的外部 ESM 與 ELK 模組。HTML 預覽只顯示靜態 HTML/CSS/SVG；相對路徑資源不自動對應其他附件。
