@@ -5,7 +5,7 @@ Redmine::Plugin.register :redmine_auto_done_percentage do
   author 'Jeffrey Chen'
   description 'Automatically set issue done percentage to 100% when specific statuses are selected.'
   version '1.0.0'
-  url 'https://github.com/JeffreyChenTaiwan/redmine-plugins/tree/main/redmine_auto_done_percentage'
+  url 'https://github.com/JeffreyChenTaiwan'
   author_url 'https://github.com/JeffreyChenTaiwan'
 
   settings default: {

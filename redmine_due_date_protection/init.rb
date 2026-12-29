@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_due_date_protection do
   author 'Jeffrey Chen'
   description 'Restrict due date modification to authorized users and groups only.'
   version '1.0.3'
-  url 'https://github.com/JeffreyChenTaiwan/redmine-plugins/tree/main/redmine_due_date_protection'
+  url 'https://github.com/JeffreyChenTaiwan'
   author_url 'https://github.com/JeffreyChenTaiwan'
 
   settings :default => {

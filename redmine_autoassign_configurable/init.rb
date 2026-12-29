@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_autoassign_configurable do
   author 'Jeffrey Chen'
   description 'Assign issues to specific users automatically when the status changes.'
   version '1.2.0'
-  url 'https://github.com/JeffreyChenTaiwan/redmine-plugins/tree/main/redmine_autoassign_configurable'
+  url 'https://github.com/JeffreyChenTaiwan'
   author_url 'https://github.com/JeffreyChenTaiwan'
 
   # 修改設定區塊

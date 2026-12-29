@@ -6,7 +6,7 @@ Redmine::Plugin.register :redmine_default_watchers do
   author 'Jeffrey Chen'
   description 'Automatically add default watchers (users and groups) to new issues based on project settings.'
   version '1.1.0'  # 更新版本號
-  url 'https://github.com/JeffreyChenTaiwan/redmine-plugins/tree/main/redmine_default_watchers'
+  url 'https://github.com/JeffreyChenTaiwan'
   author_url 'https://github.com/JeffreyChenTaiwan'
 
   # 專案層級設定
